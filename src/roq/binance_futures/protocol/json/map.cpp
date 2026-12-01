@@ -297,6 +297,8 @@ constexpr Helper<binance_futures::protocol::json::OrderType>::operator std::opti
       return roq::OrderType::MARKET;
     case LIMIT:
       return roq::OrderType::LIMIT;
+    case LIMIT_MAKER:
+      return roq::OrderType::LIMIT;
     case STOP:
       return roq::OrderType::UNDEFINED;
     case TAKE_PROFIT:

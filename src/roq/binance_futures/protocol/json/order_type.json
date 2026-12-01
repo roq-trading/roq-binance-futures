@@ -9,6 +9,9 @@
       "name": "LIMIT"
     },
     {
+      "name": "LIMIT_MAKER"
+    },
+    {
       "name": "STOP"
     },
     {

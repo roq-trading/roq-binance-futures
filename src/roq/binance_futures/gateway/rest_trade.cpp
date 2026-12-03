@@ -209,15 +209,7 @@ void RestTrade::operator()(Trace<ConnectionStatus> const &event, std::string_vie
 
 // server::OrderActionStream
 
-void RestTrade::operator()(Trace<server::oms::OrderActionBatchBegin> const &) {
-  throw server::oms::NotSupported{"not supported"sv};
-}
-
-void RestTrade::operator()(Trace<server::oms::OrderActionBatchCommit> const &) {
-  throw server::oms::NotSupported{"not supported"sv};
-}
-
-void RestTrade::operator()(Trace<server::oms::OrderActionBatchRollback> const &) {
+void RestTrade::operator()(Trace<server::oms::Batch> const &) {
   throw server::oms::NotSupported{"not supported"sv};
 }
 

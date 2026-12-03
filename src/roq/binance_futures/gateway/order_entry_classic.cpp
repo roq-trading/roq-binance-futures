@@ -262,15 +262,7 @@ void OrderEntryClassic::operator()(Trace<ConnectionStatus> const &event, std::st
 
 // server::OrderActionStream
 
-void OrderEntryClassic::operator()(Trace<server::oms::OrderActionBatchBegin> const &) {
-  throw server::oms::NotSupported{"not supported"sv};
-}
-
-void OrderEntryClassic::operator()(Trace<server::oms::OrderActionBatchCommit> const &) {
-  throw server::oms::NotSupported{"not supported"sv};
-}
-
-void OrderEntryClassic::operator()(Trace<server::oms::OrderActionBatchRollback> const &) {
+void OrderEntryClassic::operator()(Trace<server::oms::Batch> const &) {
   throw server::oms::NotSupported{"not supported"sv};
 }
 

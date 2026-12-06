@@ -78,21 +78,9 @@ struct OrderEntryClassic final : public Base<OrderEntryClassic>, public OrderEnt
 
   void operator()(Trace<server::oms::Batch> const &) override;
 
-  void operator()(Trace<CreateOrder> const &, server::oms::Order const &, server::oms::RefData const &, std::string_view const &request_id) override;
-
-  void operator()(
-      Trace<ModifyOrder> const &,
-      server::oms::Order const &,
-      server::oms::RefData const &,
-      std::string_view const &request_id,
-      std::string_view const &previous_request_id) override;
-
-  void operator()(
-      Trace<CancelOrder> const &,
-      server::oms::Order const &,
-      server::oms::RefData const &,
-      std::string_view const &request_id,
-      std::string_view const &previous_request_id) override;
+  void operator()(Trace<server::oms::Create> const &) override;
+  void operator()(Trace<server::oms::Modify> const &) override;
+  void operator()(Trace<server::oms::Cancel> const &) override;
 
   void operator()(Trace<CancelAllOrders> const &, std::string_view const &request_id) override;
 
@@ -159,29 +147,19 @@ struct OrderEntryClassic final : public Base<OrderEntryClassic>, public OrderEnt
 
   // order-place
 
-  void order_place(Trace<CreateOrder> const &, server::oms::Order const &, server::oms::RefData const &, std::string_view const &request_id);
+  void order_place(Trace<server::oms::Create> const &);
   void order_place_ack(Trace<web::rest::Response> const &, uint8_t user_id, uint64_t order_id, uint32_t version);
   void operator()(Trace<protocol::json::OrderPlaceAck> const &, uint8_t user_id, uint64_t order_id, uint32_t version);
 
   // order-modify
 
-  void order_modify(
-      Trace<ModifyOrder> const &,
-      server::oms::Order const &,
-      server::oms::RefData const &,
-      std::string_view const &request_id,
-      std::string_view const &previous_request_id);
+  void order_modify(Trace<server::oms::Modify> const &);
   void order_modify_ack(Trace<web::rest::Response> const &, uint8_t user_id, uint64_t order_id, uint32_t version);
   void operator()(Trace<protocol::json::OrderModifyAck> const &, uint8_t user_id, uint64_t order_id, uint32_t version);
 
   // order-cancel
 
-  void order_cancel(
-      Trace<CancelOrder> const &,
-      server::oms::Order const &,
-      server::oms::RefData const &,
-      std::string_view const &request_id,
-      std::string_view const &previous_request_id);
+  void order_cancel(Trace<server::oms::Cancel> const &);
   void order_cancel_ack(Trace<web::rest::Response> const &, uint8_t user_id, uint64_t order_id, uint32_t version);
   void operator()(Trace<protocol::json::OrderCancelAck> const &, uint8_t user_id, uint64_t order_id, uint32_t version);
 

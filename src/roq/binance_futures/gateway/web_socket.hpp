@@ -65,21 +65,9 @@ struct WebSocket final : public Base<WebSocket>, public OrderEntry, public web::
 
   void operator()(Trace<server::oms::Batch> const &) override;
 
-  void operator()(Trace<CreateOrder> const &, server::oms::Order const &, server::oms::RefData const &, std::string_view const &request_id) override;
-
-  void operator()(
-      Trace<ModifyOrder> const &,
-      server::oms::Order const &,
-      server::oms::RefData const &,
-      std::string_view const &request_id,
-      std::string_view const &previous_request_id) override;
-
-  void operator()(
-      Trace<CancelOrder> const &,
-      server::oms::Order const &,
-      server::oms::RefData const &,
-      std::string_view const &request_id,
-      std::string_view const &previous_request_id) override;
+  void operator()(Trace<server::oms::Create> const &) override;
+  void operator()(Trace<server::oms::Modify> const &) override;
+  void operator()(Trace<server::oms::Cancel> const &) override;
 
   void operator()(Trace<CancelAllOrders> const &, std::string_view const &request_id) override;
 
@@ -127,25 +115,15 @@ struct WebSocket final : public Base<WebSocket>, public OrderEntry, public web::
 
   // order-place
 
-  void order_place(Trace<CreateOrder> const &, server::oms::Order const &, server::oms::RefData const &, std::string_view const &request_id);
+  void order_place(Trace<server::oms::Create> const &);
 
   // order-modify
 
-  void order_modify(
-      Trace<ModifyOrder> const &,
-      server::oms::Order const &,
-      server::oms::RefData const &,
-      std::string_view const &request_id,
-      std::string_view const &previous_request_id);
+  void order_modify(Trace<server::oms::Modify> const &);
 
   // order-cancel
 
-  void order_cancel(
-      Trace<CancelOrder> const &,
-      server::oms::Order const &,
-      server::oms::RefData const &,
-      std::string_view const &request_id,
-      std::string_view const &previous_request_id);
+  void order_cancel(Trace<server::oms::Cancel> const &);
 
   // open-orders-cancel-all
 

@@ -241,27 +241,16 @@ void WebSocket::operator()(Trace<server::oms::Batch> const &) {
   throw server::oms::NotSupported{"not supported"sv};
 }
 
-void WebSocket::operator()(
-    Trace<CreateOrder> const &event, server::oms::Order const &order, server::oms::RefData const &ref_data, std::string_view const &request_id) {
-  order_place(event, order, ref_data, request_id);
+void WebSocket::operator()(Trace<server::oms::Create> const &event) {
+  order_place(event);
 }
 
-void WebSocket::operator()(
-    Trace<ModifyOrder> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    std::string_view const &previous_request_id) {
-  order_modify(event, order, ref_data, request_id, previous_request_id);
+void WebSocket::operator()(Trace<server::oms::Modify> const &event) {
+  order_modify(event);
 }
 
-void WebSocket::operator()(
-    Trace<CancelOrder> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    std::string_view const &previous_request_id) {
-  order_cancel(event, order, ref_data, request_id, previous_request_id);
+void WebSocket::operator()(Trace<server::oms::Cancel> const &event) {
+  order_cancel(event);
 }
 
 void WebSocket::operator()(Trace<CancelAllOrders> const &, [[maybe_unused]] std::string_view const &request_id) {
@@ -1117,13 +1106,13 @@ void WebSocket::order_status(TraceInfo const &trace_info, std::string_view const
 
 // order-place
 
-void WebSocket::order_place(
-    Trace<CreateOrder> const &event, server::oms::Order const &order, server::oms::RefData const &ref_data, std::string_view const &request_id) {
+void WebSocket::order_place(Trace<server::oms::Create> const &event) {
   profile_.order_place([&]() {
     if (!ready()) {
       throw server::oms::NotReady{"not ready"sv};
     }
-    auto &[trace_info, create_order] = event;
+    auto &[trace_info, create] = event;
+    auto &[order, ref_data, create_order, request_id] = create;
     open_orders_symbols_.emplace(create_order.symbol);
     auto recv_window = std::chrono::duration_cast<std::chrono::milliseconds>(shared_.settings.rest.order_recv_window);
     auto now_utc = std::chrono::duration_cast<std::chrono::milliseconds>(trace_info.origin_create_time_utc);
@@ -1145,17 +1134,13 @@ void WebSocket::order_place(
 
 // order-modify
 
-void WebSocket::order_modify(
-    Trace<ModifyOrder> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    std::string_view const &previous_request_id) {
+void WebSocket::order_modify(Trace<server::oms::Modify> const &event) {
   profile_.order_modify([&]() {
     if (!ready()) {
       throw server::oms::NotReady{"not ready"sv};
     }
-    auto &[trace_info, modify_order] = event;
+    auto &[trace_info, modify] = event;
+    auto &[order, ref_data, modify_order, request_id, previous_request_id] = modify;
     auto recv_window = std::chrono::duration_cast<std::chrono::milliseconds>(shared_.settings.rest.order_recv_window);
     auto now_utc = std::chrono::duration_cast<std::chrono::milliseconds>(trace_info.origin_create_time_utc);
     auto request = protocol::json::WSAPIRequest{
@@ -1176,17 +1161,13 @@ void WebSocket::order_modify(
 
 // order-cancel
 
-void WebSocket::order_cancel(
-    Trace<CancelOrder> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    std::string_view const &previous_request_id) {
+void WebSocket::order_cancel(Trace<server::oms::Cancel> const &event) {
   profile_.order_cancel([&]() {
     if (!ready()) {
       throw server::oms::NotReady{"not ready"sv};
     }
-    auto &[trace_info, cancel_order] = event;
+    auto &[trace_info, cancel] = event;
+    auto &[order, ref_data, cancel_order, request_id, previous_request_id] = cancel;
     auto recv_window = std::chrono::duration_cast<std::chrono::milliseconds>(shared_.settings.rest.order_recv_window);
     auto now_utc = std::chrono::duration_cast<std::chrono::milliseconds>(trace_info.origin_create_time_utc);
     auto request = protocol::json::WSAPIRequest{

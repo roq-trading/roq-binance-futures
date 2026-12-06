@@ -1213,7 +1213,7 @@ void OrderEntryPortfolio::order_modify_ack(Trace<web::rest::Response> const &eve
           handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, Error::TOO_LATE_TO_MODIFY_OR_CANCEL, "TOO_LATE_TO_MODIFY_OR_CANCEL"sv);
           return;  // note!
       }
-      if (shared_.settings.oms.allow_unsafe_order_ack) {
+      if (shared_.settings.app.disable_strict_order_ack) {
         create_trace_and_dispatch_2(trace_info, order_modify_ack, user_id, order_id, version);
       }
     };
@@ -1344,7 +1344,7 @@ void OrderEntryPortfolio::order_cancel_ack(Trace<web::rest::Response> const &eve
         handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, Error::TOO_LATE_TO_MODIFY_OR_CANCEL, "TOO_LATE_TO_MODIFY_OR_CANCEL"sv);
         return;
       }
-      if (shared_.settings.oms.allow_unsafe_order_ack) {
+      if (shared_.settings.app.disable_strict_order_ack) {
         create_trace_and_dispatch_2(trace_info, order_cancel_ack, user_id, order_id, version);
       }
     };

@@ -1131,7 +1131,7 @@ void OrderEntryClassic::order_modify_ack(Trace<web::rest::Response> const &event
     auto handle_success = [&](auto &body) {
       protocol::json::OrderModifyAck order_modify_ack{body};
       log::info<2>("order_modify_ack={}"sv, order_modify_ack);
-      if (shared_.settings.oms.allow_unsafe_order_ack) {
+      if (shared_.settings.app.disable_strict_order_ack) {
         switch (order_modify_ack.status) {
           using enum protocol::json::OrderStatus::type_t;
           case UNDEFINED_INTERNAL:
@@ -1276,7 +1276,7 @@ void OrderEntryClassic::order_cancel_ack(Trace<web::rest::Response> const &event
       log::info<2>("order_cancel_ack={}"sv, order_cancel_ack);
       if (order_cancel_ack.status == protocol::json::OrderStatus::FILLED) {
         handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, Error::TOO_LATE_TO_MODIFY_OR_CANCEL, "TOO_LATE_TO_MODIFY_OR_CANCEL"sv);
-      } else if (shared_.settings.oms.allow_unsafe_order_ack) {
+      } else if (shared_.settings.app.disable_strict_order_ack) {
         create_trace_and_dispatch_2(trace_info, order_cancel_ack, user_id, order_id, version);
       }
     };

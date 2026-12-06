@@ -692,7 +692,7 @@ void WebSocket::operator()(Trace<protocol::json::WSAPIOrderPlace> const &event, 
     if (wsapi_order_place.status != 200) {
       auto error = map(wsapi_order_place.error.code).template get<Error>();
       handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, wsapi_order_place.error.msg);
-    } else if (shared_.settings.oms.allow_unsafe_order_ack) {
+    } else if (shared_.settings.app.disable_strict_order_ack) {
       handle_success(wsapi_order_place.result);
     }
     update_rate_limits(event);
@@ -726,7 +726,7 @@ void WebSocket::operator()(Trace<protocol::json::WSAPIOrderModify> const &event,
       auto request_status = map(result.status).template get<RequestStatus>();
       if (request_status != RequestStatus::ACCEPTED) {
         handle_error(Origin::EXCHANGE, request_status, Error::TOO_LATE_TO_MODIFY_OR_CANCEL, "TOO_LATE_TO_MODIFY_OR_CANCEL"sv);
-      } else if (shared_.settings.oms.allow_unsafe_order_ack) {
+      } else if (shared_.settings.app.disable_strict_order_ack) {
         auto response = server::oms::Response{
             .request_type = RequestType::MODIFY_ORDER,
             .origin = Origin::EXCHANGE,
@@ -853,7 +853,7 @@ void WebSocket::operator()(Trace<protocol::json::WSAPIOrderCancel> const &event,
     auto handle_success = [&](auto &result) {
       if (result.status == protocol::json::OrderStatus::FILLED) {
         handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, Error::TOO_LATE_TO_MODIFY_OR_CANCEL, "TOO_LATE_TO_MODIFY_OR_CANCEL"sv);
-      } else if (shared_.settings.oms.allow_unsafe_order_ack) {
+      } else if (shared_.settings.app.disable_strict_order_ack) {
         auto external_order_id = Utils::create_external_order_id(external_order_id_, result.symbol, result.order_id);
         auto response = server::oms::Response{
             .request_type = RequestType::CANCEL_ORDER,

@@ -253,7 +253,7 @@ void WebSocket::operator()(Trace<server::oms::Cancel> const &event) {
   order_cancel(event);
 }
 
-void WebSocket::operator()(Trace<CancelAllOrders> const &, [[maybe_unused]] std::string_view const &request_id) {
+void WebSocket::operator()(Trace<server::oms::CancelAll> const &) {
   log::fatal("Unexpected"sv);  // XXX FIXME not supported
   // open_orders_cancel_all(event, request_id);
 }
@@ -1198,12 +1198,13 @@ void WebSocket::order_cancel(Trace<server::oms::Cancel> const &event) {
 // open-orders-cancel-all
 // XXX FIXME not supported
 
-void WebSocket::open_orders_cancel_all(Trace<CancelAllOrders> const &event, std::string_view const &request_id) {
+void WebSocket::open_orders_cancel_all(Trace<server::oms::CancelAll> const &event) {
   profile_.open_orders_cancel_all([&]() {
     if (!ready()) [[unlikely]] {
       throw server::oms::NotReady{"not ready"sv};
     }
-    auto &[trace_info, cancel_all_orders] = event;
+    auto &[trace_info, cancel_all] = event;
+    auto &[cancel_all_orders, request_id] = cancel_all;
     auto send_ack = [&](auto &symbol) {
       auto cancel_all_orders_ack = CancelAllOrdersAck{
           .stream_id = stream_id,

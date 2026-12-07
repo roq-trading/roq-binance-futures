@@ -69,7 +69,7 @@ struct WebSocket final : public Base<WebSocket>, public OrderEntry, public web::
   void operator()(Trace<server::oms::Modify> const &) override;
   void operator()(Trace<server::oms::Cancel> const &) override;
 
-  void operator()(Trace<CancelAllOrders> const &, std::string_view const &request_id) override;
+  void operator()(Trace<server::oms::CancelAll> const &) override;
 
   // web::socket::Client::Handler
 
@@ -127,7 +127,7 @@ struct WebSocket final : public Base<WebSocket>, public OrderEntry, public web::
 
   // open-orders-cancel-all
 
-  void open_orders_cancel_all(Trace<CancelAllOrders> const &, std::string_view const &request_id);
+  void open_orders_cancel_all(Trace<server::oms::CancelAll> const &);
 
   // session-logon
 

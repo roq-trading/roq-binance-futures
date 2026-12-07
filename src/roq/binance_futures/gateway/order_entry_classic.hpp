@@ -82,7 +82,7 @@ struct OrderEntryClassic final : public Base<OrderEntryClassic>, public OrderEnt
   void operator()(Trace<server::oms::Modify> const &) override;
   void operator()(Trace<server::oms::Cancel> const &) override;
 
-  void operator()(Trace<CancelAllOrders> const &, std::string_view const &request_id) override;
+  void operator()(Trace<server::oms::CancelAll> const &) override;
 
   // web::rest::Client::Handler
 
@@ -165,7 +165,7 @@ struct OrderEntryClassic final : public Base<OrderEntryClassic>, public OrderEnt
 
   // open-orders-cancel-all
 
-  void open_orders_cancel_all(Trace<CancelAllOrders> const &, std::string_view const &request_id);
+  void open_orders_cancel_all(Trace<server::oms::CancelAll> const &);
   void open_orders_cancel_all_ack(Trace<web::rest::Response> const &, std::string_view const &request_id);
   void operator()(Trace<protocol::json::OpenOrdersCancelAllAck> const &, std::string_view const &request_id);
 

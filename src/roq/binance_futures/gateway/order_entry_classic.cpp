@@ -278,8 +278,8 @@ void OrderEntryClassic::operator()(Trace<server::oms::Cancel> const &event) {
   order_cancel(event);
 }
 
-void OrderEntryClassic::operator()(Trace<CancelAllOrders> const &event, std::string_view const &request_id) {
-  open_orders_cancel_all(event, request_id);
+void OrderEntryClassic::operator()(Trace<server::oms::CancelAll> const &event) {
+  open_orders_cancel_all(event);
 }
 
 // web::rest::Client::Handler
@@ -1329,9 +1329,10 @@ void OrderEntryClassic::operator()(Trace<protocol::json::OrderCancelAck> const &
 
 // open-orders-cancel-all
 
-void OrderEntryClassic::open_orders_cancel_all(Trace<CancelAllOrders> const &event, std::string_view const &request_id) {
+void OrderEntryClassic::open_orders_cancel_all(Trace<server::oms::CancelAll> const &event) {
   profile_.open_orders_cancel_all([&]() {
-    auto &[trace_info, cancel_all_orders] = event;
+    auto &[trace_info, cancel_all] = event;
+    auto &[cancel_all_orders, request_id] = cancel_all;
     auto recv_window = std::chrono::duration_cast<std::chrono::milliseconds>(shared_.settings.rest.order_recv_window);
     for (auto &symbol : open_orders_symbols_) {
       if (!std::empty(cancel_all_orders.symbol) && symbol != cancel_all_orders.symbol) {

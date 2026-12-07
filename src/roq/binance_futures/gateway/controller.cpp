@@ -227,11 +227,11 @@ uint16_t Controller::operator()(Trace<server::oms::Cancel> const &event) {
   return dispatch_order_action(event);
 }
 
-uint16_t Controller::operator()(Trace<CancelAllOrders> const &event, std::string_view const &request_id) {
+uint16_t Controller::operator()(Trace<server::oms::CancelAll> const &event) {
   if (shared_.settings.misc.disable_ws_api) {
-    return dispatch_order_action(event, request_id);
+    return dispatch_order_action(event);
   } else {
-    return dispatch_rest_trade(event, request_id);
+    return dispatch_rest_trade(event);
   }
 }
 
@@ -409,10 +409,10 @@ uint16_t Controller::dispatch_order_action(Trace<T> const &event, Args &&...args
 
 template <typename T, typename... Args>
 uint16_t Controller::dispatch_rest_trade(Trace<T> const &event, Args &&...args) {
-  auto &[trace_info, value] = event;
-  auto iter = rest_trade_.find(value.account);
+  auto account = server::oms::get_account(event);
+  auto iter = rest_trade_.find(account);
   if (iter == std::end(rest_trade_)) [[unlikely]] {
-    throw RuntimeError{R"(Unknown account="{}")"sv, value.account};
+    throw RuntimeError{R"(Unknown account="{}")"sv, account};
   }
   auto &stream = dynamic_cast<server::OrderActionStream &>(*(*iter).second);
   stream(event, args...);

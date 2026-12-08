@@ -340,7 +340,7 @@ void WebSocket::operator()(Trace<protocol::json::WSAPISessionLogon> const &event
   auto const STATE = State::SESSION_LOGON;
   profile_.session_logon([&]() {
     auto &[trace_info, wsapi_session_logon] = event;
-    log::info<2>("wsapi_session_logon={}"sv, wsapi_session_logon);
+    log::info<4>("wsapi_session_logon={}"sv, wsapi_session_logon);
     auto handle_error = [&](auto origin, auto status, auto error, auto const &text) {
       log::warn(R"(account="{}", origin={}, error={}, status={}, text="{}")"sv, account_.name, origin, error, status, text);
       if (download_.downloading()) {
@@ -362,7 +362,7 @@ void WebSocket::operator()(Trace<protocol::json::WSAPIListenKey> const &event) {
   auto const STATE = State::USER_DATA_STREAM_START;
   profile_.user_data_stream_start_ack([&]() {
     auto &[trace_info, wsapi_listen_key] = event;
-    log::info<2>("wsapi_listen_key={}"sv, wsapi_listen_key);
+    log::info<4>("wsapi_listen_key={}"sv, wsapi_listen_key);
     auto handle_error = [&](auto origin, auto status, auto error, auto const &text) {
       if (wsapi_listen_key.error.code == -1125) {  // This listenKey does not exist.
         log::info("Requesting new listen-key..."sv);

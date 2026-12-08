@@ -197,7 +197,6 @@ void DropCopyPortfolio::operator()(Trace<ConnectionStatus> const &event, std::st
 // web::socket::Client::Handler
 
 void DropCopyPortfolio::operator()(Trace<web::socket::Connected> const &) {
-  log::warn(R"(DEBUG account="{}", query="{}")"sv, account_.name, query_);
 }
 
 void DropCopyPortfolio::operator()(Trace<web::socket::Disconnected> const &event) {

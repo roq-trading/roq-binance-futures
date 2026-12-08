@@ -544,7 +544,6 @@ void MarketData2::subscribe(std::string_view const &channel) {
       R"(}})"sv,
       channel,
       id);
-  log::warn("DEBUG {}"sv, message);
   subscribe_queue_.emplace_back(message);
 }
 
@@ -560,7 +559,6 @@ void MarketData2::subscribe_2(std::span<std::string> const &assets, std::string_
       fmt::join(assets, separator),
       channel,
       id);
-  log::warn("DEBUG {}"sv, message);
   subscribe_queue_.emplace_back(message);
 }
 

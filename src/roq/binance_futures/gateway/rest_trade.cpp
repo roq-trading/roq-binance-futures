@@ -416,7 +416,6 @@ void RestTrade::get_order(
         .body = {},
         .quality_of_service = {},
     };
-    log::warn("DEBUG request={}"sv, request);
     auto callback = [this, client_order_id = std::string{client_order_id}](auto &event, [[maybe_unused]] auto &request_id) {
       get_order_ack(event, client_order_id);
     };

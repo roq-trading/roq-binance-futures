@@ -28,6 +28,8 @@ constexpr Helper<int32_t>::operator std::optional<roq::Error>() const {
   switch (value) {
     case 0:
       return roq::Error::UNDEFINED;
+    case 200:
+      return roq::Error::UNDEFINED;
     case -1'125:  // INVALID_LISTEN_KEY
       return Error::UNKNOWN;
     case -2'011:  // CANCEL_REJECTED

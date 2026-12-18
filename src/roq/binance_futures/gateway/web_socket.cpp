@@ -349,7 +349,7 @@ void WebSocket::operator()(Trace<protocol::json::WSAPISessionLogon> const &event
     };
     auto handle_success = [&]([[maybe_unused]] auto &result) { download_.check_relaxed(trace_info, STATE); };
     if (wsapi_session_logon.status != 200) {
-      auto error = map(wsapi_session_logon.error.code).template get<Error>();
+      auto error = map(wsapi_session_logon.error.code, wsapi_session_logon.error.msg).template get<Error>();
       handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, wsapi_session_logon.error.msg);
     } else {
       handle_success(wsapi_session_logon.result);
@@ -393,7 +393,7 @@ void WebSocket::operator()(Trace<protocol::json::WSAPIListenKey> const &event) {
     };
     request_.listen_key.commit(trace_info);
     if (wsapi_listen_key.status != 200) {
-      auto error = map(wsapi_listen_key.error.code).template get<Error>();
+      auto error = map(wsapi_listen_key.error.code, wsapi_listen_key.error.msg).template get<Error>();
       handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, wsapi_listen_key.error.msg);
     } else {
       handle_success(wsapi_listen_key.result);
@@ -429,7 +429,7 @@ void WebSocket::operator()(Trace<protocol::json::WSAPIAccountBalance> const &eve
       }
     };
     if (wsapi_account_balance.status != 200) {
-      auto error = map(wsapi_account_balance.error.code).template get<Error>();
+      auto error = map(wsapi_account_balance.error.code, wsapi_account_balance.error.msg).template get<Error>();
       handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, wsapi_account_balance.error.msg);
     } else {
       handle_success(wsapi_account_balance.result);
@@ -473,7 +473,7 @@ void WebSocket::operator()(Trace<protocol::json::WSAPIAccountStatus> const &even
       }
     };
     if (wsapi_account_status.status != 200) {
-      auto error = map(wsapi_account_status.error.code).template get<Error>();
+      auto error = map(wsapi_account_status.error.code, wsapi_account_status.error.msg).template get<Error>();
       handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, wsapi_account_status.error.msg);
     } else {
       handle_success(wsapi_account_status.result);
@@ -495,7 +495,7 @@ void WebSocket::operator()(Trace<protocol::json::WSAPIAccountPosition> const &ev
       // XXX FIXME TODO
     };
     if (wsapi_account_position.status != 200) {
-      auto error = map(wsapi_account_position.error.code).template get<Error>();
+      auto error = map(wsapi_account_position.error.code, wsapi_account_position.error.msg).template get<Error>();
       handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, wsapi_account_position.error.msg);
     } else {
       handle_success(wsapi_account_position.result);
@@ -568,7 +568,7 @@ void WebSocket::operator()(Trace<protocol::json::WSAPIOpenOrdersCancelAll> const
       }
     };
     if (wsapi_open_orders_cancel_all.status != 200) {
-      auto error = map(wsapi_open_orders_cancel_all.error.code).template get<Error>();
+      auto error = map(wsapi_open_orders_cancel_all.error.code, wsapi_open_orders_cancel_all.error.msg).template get<Error>();
       handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, wsapi_open_orders_cancel_all.error.msg);
     } else {
       handle_success(wsapi_open_orders_cancel_all.result);
@@ -679,7 +679,7 @@ void WebSocket::operator()(Trace<protocol::json::WSAPIOrderPlace> const &event, 
       create_trace_and_dispatch(shared_.dispatcher, trace_info, response, order_update, stream_id, request.user_id, request.order_id);
     };
     if (wsapi_order_place.status != 200) {
-      auto error = map(wsapi_order_place.error.code).template get<Error>();
+      auto error = map(wsapi_order_place.error.code, wsapi_order_place.error.msg).template get<Error>();
       handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, wsapi_order_place.error.msg);
     } else if (shared_.settings.app.disable_strict_order_ack) {
       handle_success(wsapi_order_place.result);
@@ -808,7 +808,7 @@ void WebSocket::operator()(Trace<protocol::json::WSAPIOrderModify> const &event,
       handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, Error::TOO_LATE_TO_MODIFY_OR_CANCEL, wsapi_order_modify.error.msg);
 #endif
     } else if (wsapi_order_modify.status != 200) {
-      auto error = map(wsapi_order_modify.error.code).template get<Error>();
+      auto error = map(wsapi_order_modify.error.code, wsapi_order_modify.error.msg).template get<Error>();
       handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, wsapi_order_modify.error.msg);
     } else {
       handle_success(wsapi_order_modify.result);
@@ -924,7 +924,7 @@ void WebSocket::operator()(Trace<protocol::json::WSAPIOrderCancel> const &event,
             return error;
           }
         }
-        return map(wsapi_order_cancel.error.code);
+        return map(wsapi_order_cancel.error.code, wsapi_order_cancel.error.msg);
       }();
       handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, wsapi_order_cancel.error.msg);
     } else {

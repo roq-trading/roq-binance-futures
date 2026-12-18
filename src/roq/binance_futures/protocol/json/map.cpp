@@ -9,10 +9,6 @@ using namespace std::literals;
 namespace roq {
 
 namespace {
-server::tools::LogOnce LOG_ONCE{"Map"sv};
-}
-
-namespace {
 template <typename... Args>
 using Helper = detail::MapHelper<Args...>;
 }
@@ -23,8 +19,8 @@ using Helper = detail::MapHelper<Args...>;
 
 template <>
 template <>
-constexpr Helper<int32_t>::operator std::optional<roq::Error>() const {
-  auto value = std::get<0>(args_);
+constexpr Helper<int32_t, std::string_view>::operator std::optional<roq::Error>() const {
+  auto &[value, description] = args_;
   switch (value) {
     case 0:
       return roq::Error::UNDEFINED;
@@ -43,20 +39,21 @@ constexpr Helper<int32_t>::operator std::optional<roq::Error>() const {
     case -5'022:  // GTX_ORDER_REJECT
       return Error::POST_ONLY_WOULD_MATCH;
   }
-  LOG_ONCE("error_code"sv, value);
+  static server::tools::LogOnce LOG_ONCE{"error_code"sv};
+  LOG_ONCE(description, value);
   return Error::UNKNOWN;
 }
 
-static_assert(Helper{int32_t{0}} == roq::Error::UNDEFINED);
-static_assert(Helper{int32_t{-1125}} == roq::Error::UNKNOWN);
-static_assert(Helper{int32_t{-2011}} == roq::Error::TOO_LATE_TO_MODIFY_OR_CANCEL);
-static_assert(Helper{int32_t{-2013}} == roq::Error::TOO_LATE_TO_MODIFY_OR_CANCEL);
-static_assert(Helper{int32_t{-4197}} == roq::Error::MODIFY_HAS_NO_EFFECT);
-static_assert(Helper{int32_t{-5022}} == roq::Error::POST_ONLY_WOULD_MATCH);
+static_assert(Helper{int32_t{0}, ""sv} == roq::Error::UNDEFINED);
+static_assert(Helper{int32_t{-1'125}, ""sv} == roq::Error::UNKNOWN);
+static_assert(Helper{int32_t{-2'011}, ""sv} == roq::Error::TOO_LATE_TO_MODIFY_OR_CANCEL);
+static_assert(Helper{int32_t{-2'013}, ""sv} == roq::Error::TOO_LATE_TO_MODIFY_OR_CANCEL);
+static_assert(Helper{int32_t{-4'197}, ""sv} == roq::Error::MODIFY_HAS_NO_EFFECT);
+static_assert(Helper{int32_t{-5'022}, ""sv} == roq::Error::POST_ONLY_WOULD_MATCH);
 
 template <>
 template <>
-std::optional<roq::Error> Map<int32_t>::helper() const {
+std::optional<roq::Error> Map<int32_t, std::string_view>::helper() const {
   return Helper{args_};
 }
 

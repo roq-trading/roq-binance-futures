@@ -1407,7 +1407,7 @@ void OrderEntryClassic::operator()(Trace<protocol::json::OpenOrdersCancelAllAck>
       .side = {},
       .origin = Origin::EXCHANGE,
       .request_status = status,
-      .error = map(open_orders_cancel_all_ack.code),
+      .error = map(open_orders_cancel_all_ack.code, open_orders_cancel_all_ack.msg),
       .text = open_orders_cancel_all_ack.msg,
       .request_id = request_id,
       .external_account = {},
@@ -1525,7 +1525,7 @@ void OrderEntryClassic::process_response(Trace<web::rest::Response> const &event
             [[fallthrough]];
           default: {
             protocol::json::Error error{body};
-            auto error_2 = map(error.code).template get<Error>();
+            auto error_2 = map(error.code, error.msg).template get<Error>();
             error_handler(Origin::EXCHANGE, RequestStatus::REJECTED, error_2, error.msg);
           }
         }
